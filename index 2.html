@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>White Hat / Black Hat — NYPD Civilian Complaints</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Newsreader:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="tooltip" id="tooltip"></div>
+
+<header>
+  <p class="masthead-eyebrow">CMSC 471 · Information Visualization · Spring 2026</p>
+  <h1>Wearing Two Hats:<br><em>NYPD Civilian Complaints</em></h1>
+  <p class="subhead">How the same raw file can support a careful reading — or a manipulative one — depending on how the visualization is framed.</p>
+  <p class="byline">Data: ProPublica CCRB Database · Assignment 2: White Hat / Black Hat</p>
+</header>
+
+<nav>
+  <a href="#white" class="white">⬜ White Hat</a>
+  <a href="#black" class="black">⬛ Black Hat</a>
+  <a href="#process">Process</a>
+  <a href="#references">References</a>
+</nav>
+
+<main>
+
+<section id="white">
+  <p class="section-label white-label">Section 01 — White Hat</p>
+  <h2>What the raw CCRB file actually shows</h2>
+  <p class="viz-subtitle">Raw categories, clear denominators, and transformations stated up front.</p>
+
+  <div class="chart-frame white-frame">
+    <p class="chart-title">How Allegations End in the Raw File</p>
+    <p class="chart-dek">Each bar is one actual board_disposition value from allegations.csv. No disposition categories are collapsed (n = 33,358 allegations).</p>
+    <div class="callout green">Substantiated outcomes are shown as separate categories because that is how they appear in the CSV. Nothing has been merged into a simpler story.</div>
+    <div id="wh-disposition-chart"></div>
+    <p class="chart-source">Source: ProPublica CCRB Database. Aggregated in-browser from the raw allegations.csv file.</p>
+  </div>
+
+  <div class="chart-frame white-frame">
+    <p class="chart-title">Substantiation Rate Over Time</p>
+    <p class="chart-dek">Share of allegations received each year that end in any substantiated outcome, 1985–2019. 2020 is omitted because the CSV contains only 4 records for that year.</p>
+    <div id="wh-rate-chart"></div>
+    <p class="chart-source">Source: ProPublica CCRB Database. Percentages are computed from yearly allegation counts in the raw CSV.</p>
+  </div>
+
+  <div class="writeup">
+    <div class="writeup-card">
+      <h3>Dataset & Design Choices</h3>
+      <p>This page uses ProPublica’s allegation-level CCRB dataset directly in the browser with d3.csv, rather than hardcoded summary numbers. Each row in the file is one allegation, not one complaint, so all counts and percentages are based on allegations unless otherwise stated.</p>
+      <p>The first chart intentionally keeps the raw board disposition labels found in the CSV. That choice makes the result slightly messier, but it avoids silently collapsing different substantiated outcomes into one cleaner-looking bucket. The horizontal bar format is well suited to long category labels and makes it easy to compare counts.</p>
+      <p>The second chart switches from counts to rates. Showing the percentage of allegations that become substantiated each year is more informative than showing yearly substantiated totals alone, because raw counts can rise either because accountability changed or because the total number of allegations changed.</p>
+    </div>
+    <div class="writeup-card">
+      <h3>Transparency & Accuracy Choices</h3>
+      <p>The chart titles, subtitles, and source lines all state what unit is being counted and what transformations are being applied. The first chart uses the full set of disposition values in the file. The second chart uses the full available time span through 2019 and explicitly notes why 2020 is omitted.</p>
+      <p>The white-hat goal is not to make the data look tidy. It is to make the reader’s job easier without hiding ambiguity. In this dataset, that means preserving the actual disposition labels, labeling percentages directly, and choosing scales that do not exaggerate changes over time.</p>
+      <p>Taken together, the two charts support two cautious takeaways: most allegations are either unsubstantiated or exonerated, and the share that end in any substantiated outcome varies over time but never becomes the dominant outcome.</p>
+    </div>
+  </div>
+</section>
+
+<section id="black">
+  <p class="section-label black-label">Section 02 — Black Hat</p>
+  <h2>How the same file can be twisted into a more persuasive story</h2>
+  <p class="viz-subtitle">Cherry-picked windows, collapsed categories, and framing designed to push a conclusion.</p>
+
+  <div class="chart-frame black-frame">
+    <p class="chart-title">Proven Misconduct Nearly Tripled in Five Years</p>
+    <p class="chart-dek">Annual count of substantiated allegations, 2010–2015</p>
+    <div class="callout">⚠ Black hat: this chart uses a hand-picked rising window, shows counts instead of rates, and truncates the y-axis to make the increase look even steeper.</div>
+    <div id="bh-count-chart"></div>
+    <p class="chart-source">Source: ProPublica CCRB Database. Uses only a selected slice of the full time series.</p>
+  </div>
+
+  <div class="chart-frame black-frame">
+    <p class="chart-title">Only About One in Four Allegations Are Substantiated — The Review Process Works</p>
+    <p class="chart-dek">Any substantiated outcome versus every other disposition combined</p>
+    <div class="callout">⚠ Black hat: this chart collapses every non-substantiated outcome into one gray blob and frames a low substantiation share as reassuring rather than debatable.</div>
+    <div id="bh-donut-chart"></div>
+    <p class="chart-source">Source: ProPublica CCRB Database. Derived from the same allegations.csv file as the white-hat charts.</p>
+  </div>
+
+  <div class="writeup">
+    <div class="writeup-card">
+      <h3>Manipulative Techniques Used</h3>
+      <p><strong>Cherry-picked time window:</strong> The black-hat line chart only shows 2010–2015 because that slice rises sharply. Looking at the full time series makes the pattern much less dramatic. A reader may leave believing there is a sustained long-run explosion when the chosen window is doing most of the persuasive work.</p>
+      <p><strong>Counts instead of rates:</strong> The line chart uses the raw number of substantiated allegations, not the percentage of all allegations received that year. That choice invites the reader to interpret a rise in counts as clear evidence of worsening misconduct, even though complaint volume also changes over time.</p>
+      <p><strong>Collapsed categories and strategic framing:</strong> The donut chart reduces the entire disposition distribution to just two slices and uses a green highlight for substantiated outcomes. The visual simplification is real, but the framing nudges the reader toward a positive interpretation of a low substantiation share.</p>
+    </div>
+    <div class="writeup-card">
+      <h3>Why the Black-Hat Version Feels Plausible</h3>
+      <p>None of the numbers are fabricated. The selected years really do rise, and the substantiated share really is about one quarter of all allegations in this file. The deception comes from editorial choice rather than invented data.</p>
+      <p>This is what makes black-hat visualization effective: the charts still look polished, labeled, and technically grounded. A casual viewer may accept the conclusion because the design feels credible, even though the selection of time range, denominator, and emphasis is steering the interpretation.</p>
+      <p>Placed next to the white-hat version, the contrast becomes clear. The underlying file never changed. Only the framing, aggregation, and scale choices changed — and that is enough to produce a very different impression.</p>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <p class="section-label">Section 03 — Development Process</p>
+  <h2>How We Built This</h2>
+  <p class="viz-subtitle">Team notes, time estimates, and AI usage disclosure.</p>
+
+  <div class="about-grid">
+    <div class="about-card">
+      <h3>Work Split &amp; Time Estimate</h3>
+      <p>Total estimated time: <strong>~12–14 person-hours</strong>.</p>
+      <ul style="margin-top:0.5rem">
+        <li>Dataset exploration &amp; cleaning: ~2 hrs</li>
+        <li>White hat design &amp; implementation: ~3 hrs</li>
+        <li>Black hat design &amp; implementation: ~3 hrs</li>
+        <li>Write-ups &amp; copy editing: ~2 hrs</li>
+        <li>Page layout, polishing, deployment: ~3 hrs</li>
+      </ul>
+      <p style="margin-top:0.75rem">The most time-consuming step was deciding which transformations were honest simplifications and which ones crossed into manipulation. The same aggregation can be either useful or deceptive depending on how it is explained.</p>
+    </div>
+    <div class="about-card">
+      <h3>AI Usage</h3>
+      <p>Generative AI was used for brainstorming, code refactoring, and drafting copy. The final implementation was checked against the raw CSV so that the charts read directly from data.</p>
+      <p style="margin-top:0.5rem">All design decisions — color palette, layout, typographic choices, chart type selection, and black hat technique selection — were made by the team.</p>
+      <p style="margin-top:0.5rem">No AI was used to invent or alter the underlying data values.</p>
+    </div>
+    <div class="about-card">
+      <h3>What Took the Longest</h3>
+      <p>The hardest part was making the black-hat visuals feel plausible rather than obviously wrong. The goal was to build charts that still look polished and believable while quietly steering the viewer through selective framing, axis choices, and aggregation.</p>
+    </div>
+    <div class="about-card">
+      <h3>Technical Stack</h3>
+      <ul>
+        <li>D3.js v7 for chart rendering and aggregation</li>
+        <li>Vanilla HTML/CSS/JS</li>
+        <li>Google Fonts: DM Serif Display, DM Mono, Newsreader</li>
+        <li>GitHub Pages for deployment</li>
+        <li>Data loaded directly from the raw ProPublica allegations.csv file</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="references">
+  <p class="section-label">Section 04 — References</p>
+  <h2>Data &amp; Cited Work</h2>
+  <div class="about-grid">
+    <div class="about-card">
+      <h3>Primary Data Source</h3>
+      <p>ProPublica. (2020). <em>NYPD Civilian Complaints</em>. Retrieved from <a href="https://www.propublica.org/datastore/dataset/civilian-complaints-against-new-york-city-police-officers" style="color:var(--accent-white)">propublica.org/datastore</a>.</p>
+      <p style="margin-top:0.5rem">The dataset contains allegation-level records, including officer and complainant demographics, allegation type, and CCRB board disposition.</p>
+    </div>
+    <div class="about-card">
+      <h3>Background Reading</h3>
+      <p>Cairo, A. (2019). <em>How Charts Lie: Getting Smarter About Visual Information</em>. W. W. Norton.</p>
+      <p style="margin-top:0.5rem">Hullman, J., &amp; Diakopoulos, N. (2011). Visualization rhetoric: Framing effects in narrative visualization. <em>IEEE Transactions on Visualization and Computer Graphics</em>, 17(12), 2231–2240.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  CMSC 471 · University of Maryland · Spring 2026 · Data: ProPublica CCRB Database
+</footer>
+<script src="js/script.js"></script>
+</body>
+</html>
